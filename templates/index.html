@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Sentiment Analyzer v2.0 | Neural Engine</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@200;300;400;500;600;700;800&display=swap');
+        
+        :root { scroll-behavior: smooth; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #000; color: #fff; overflow-x: hidden; }
+        
+        .glass { background: rgba(255, 255, 255, 0.01); backdrop-filter: blur(25px); border: 1px solid rgba(255, 255, 255, 0.05); }
+        
+        /* Input Styling */
+        .input-area { background: transparent; border-bottom: 2px solid rgba(255, 255, 255, 0.1); transition: 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+        .input-area:focus { border-color: #fff; outline: none; padding-left: 10px; }
+        
+        /* Language Toggle */
+        .lang-btn { padding: 6px 14px; font-size: 10px; font-weight: 800; border-radius: 8px; transition: 0.3s; color: rgba(255,255,255,0.4); }
+        .lang-active { background: #fff; color: #000; }
+        .lang-content { display: none; }
+        .lang-content.active { display: block; animation: slideUp 0.6s ease-out; }
+
+        /* Animation */
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .btn-prime { background: #fff; color: #000; transition: 0.4s; }
+        .btn-prime:hover { transform: scale(1.02); opacity: 0.9; }
+
+        ::-webkit-scrollbar { width: 3px; }
+        ::-webkit-scrollbar-thumb { background: #444; }
+    </style>
+</head>
+<body class="selection:bg-white selection:text-black">
+
+    <div id="progress-bar" class="fixed top-0 left-0 h-[2px] bg-white z-[100] transition-all duration-150" style="width: 0%"></div>
+
+    <nav class="fixed top-0 w-full z-50 glass py-5 px-10 flex justify-between items-center border-b border-white/5">
+        <div class="flex items-center gap-8">
+            <span class="font-extrabold tracking-tighter text-2xl uppercase italic">Analyzer <span class="text-white/30">v2.0</span></span>
+            <div class="flex bg-white/5 p-1 rounded-xl border border-white/10">
+                <button onclick="switchLang('id')" id="btn-id" class="lang-btn lang-active uppercase">ID</button>
+                <button onclick="switchLang('en')" id="btn-en" class="lang-btn uppercase">EN</button>
+            </div>
+        </div>
+        <a href="/docs" class="text-[10px] font-bold uppercase tracking-[0.3em] opacity-40 hover:opacity-100 transition-all">Documentation</a>
+    </nav>
+
+    <main class="max-w-6xl mx-auto px-10 pt-48 pb-40">
+        
+        <header class="mb-24" data-aos="fade-up">
+            <div id="hero-id" class="lang-content active">
+                <h1 class="text-7xl md:text-9xl font-extrabold tracking-tighter mb-10 leading-[0.85] uppercase">Prediksi <br>Sentimen.</h1>
+                <p class="text-2xl text-white/40 font-light max-w-2xl leading-relaxed">Eksekusi analisis emosi teks secara instan. Tinggalkan audit manual, biarkan Machine Learning bekerja untuk data support Anda.</p>
+            </div>
+            <div id="hero-en" class="lang-content">
+                <h1 class="text-7xl md:text-9xl font-extrabold tracking-tighter mb-10 leading-[0.85] uppercase">Analyze <br>Sentiment.</h1>
+                <p class="text-2xl text-white/40 font-light max-w-2xl leading-relaxed">Instant emotional text analysis. Move beyond manual auditing, let Machine Learning streamline your data support workflow.</p>
+            </div>
+        </header>
+
+        <section class="mb-32" data-aos="fade-up" data-aos-delay="200">
+            <form method="POST" action="/predict" class="space-y-12">
+                <div class="relative">
+                    <textarea 
+                        name="text" 
+                        required
+                        id="input-text"
+                        class="w-full input-area py-8 text-3xl md:text-4xl font-light min-h-[200px] resize-none"
+                        placeholder="Paste text here..."
+                    >{% if result %}{{ result.text }}{% endif %}</textarea>
+                </div>
+
+                <div class="flex flex-col md:flex-row items-center justify-between gap-10">
+                    <div class="flex items-start gap-4 max-w-md opacity-20">
+                        <span class="text-xl">⚠️</span>
+                        <div class="text-[10px] uppercase tracking-widest leading-relaxed">
+                            <span class="id-disclaimer lang-content active">Akurasi tidak akan pernah 100%. Model belajar secara bertahap melalui feedback koreksi Anda.</span>
+                            <span class="en-disclaimer lang-content">Accuracy is never 100%. The model evolves gradually through your corrective feedback.</span>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-prime px-16 py-5 rounded-full font-bold text-xs uppercase tracking-[0.3em] w-full md:w-auto">
+                        Analyze
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        {% if result %}
+        <section class="mb-32" data-aos="zoom-in" data-aos-duration="800">
+            <div class="glass rounded-[3rem] p-12 md:p-20">
+                <div class="flex flex-col md:flex-row items-center justify-between gap-12">
+                    <div class="flex items-center gap-10">
+                        <div class="text-7xl md:text-8xl p-8 glass rounded-full border-white/10">{{ result.emoji }}</div>
+                        <div>
+                            <span class="id-result lang-content active text-[10px] uppercase tracking-[0.5em] text-white/30 mb-2 block">Verdict / Hasil</span>
+                            <span class="en-result lang-content text-[10px] uppercase tracking-[0.5em] text-white/30 mb-2 block">Verdict / Result</span>
+                            <h2 class="text-5xl md:text-6xl font-black italic uppercase tracking-tighter">{{ result.prediction }}</h2>
+                        </div>
+                    </div>
+                    <div class="text-center md:text-right">
+                        <div class="text-7xl md:text-8xl font-extrabold tracking-tighter leading-none mb-2">
+                            {{ result.confidence }}<span class="text-2xl opacity-20">%</span>
+                        </div>
+                        <span class="text-[10px] uppercase tracking-[0.5em] text-white/30 font-bold block">Confidence Score</span>
+                    </div>
+                </div>
+
+                <div class="mt-20 pt-10 border-t border-white/5">
+                    <div class="flex flex-col md:flex-row items-center justify-between gap-8">
+                        <p class="text-[10px] uppercase tracking-[0.2em] text-white/20 italic">
+                            <span class="id-correct lang-content active">Koreksi prediksi di atas:</span>
+                            <span class="en-correct lang-content">Correct the prediction above:</span>
+                        </p>
+                        <form method="POST" action="/feedback" class="flex flex-wrap justify-center gap-3">
+                            <input type="hidden" name="text" value="{{ result.text }}"/>
+                            <button name="true_label" value="positive" class="px-8 py-3 rounded-full border border-white/10 hover:bg-white hover:text-black transition-all text-[9px] font-bold uppercase tracking-widest">Positive</button>
+                            <button name="true_label" value="neutral" class="px-8 py-3 rounded-full border border-white/10 hover:bg-white hover:text-black transition-all text-[9px] font-bold uppercase tracking-widest">Neutral</button>
+                            <button name="true_label" value="negative" class="px-8 py-3 rounded-full border border-white/10 hover:bg-white hover:text-black transition-all text-[9px] font-bold uppercase tracking-widest">Negative</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+        {% endif %}
+
+        <div class="divider h-[1px] bg-white/5 my-32"></div>
+
+        <section class="grid md:grid-cols-3 gap-10 opacity-30">
+            <div class="space-y-4">
+                <h4 class="text-[10px] font-bold uppercase tracking-[0.4em]">Engine v2.0</h4>
+                <p class="text-xs font-light leading-relaxed">Logistic Regression with TF-IDF Vectorizer. Optimized for high-speed CPU inference.</p>
+                
+            </div>
+            <div class="space-y-4">
+                <h4 class="text-[10px] font-bold uppercase tracking-[0.4em]">Bi-Lingual Support</h4>
+                <p class="text-xs font-light leading-relaxed">English & Indonesian language support via single PKL model learning strategy.</p>
+            </div>
+            <div class="space-y-4">
+                <h4 class="text-[10px] font-bold uppercase tracking-[0.4em]">Flywheel Data</h4>
+                <p class="text-xs font-light leading-relaxed">Continuous improvement via feedback loop saving to data/feedback.csv.</p>
+                
+            </div>
+        </section>
+
+        <footer class="mt-48 pt-10 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-10 pb-20 opacity-20">
+            <div class="flex flex-col items-center md:items-start gap-2">
+                <p class="text-[9px] uppercase tracking-[0.5em]">Developed by Najib</p>
+                <div class="flex gap-8">
+                    <a href="https://instagram.com/athnf._" class="hover:text-white transition-all">Instagram</a>
+                    <a href="https://github.com/athnf" class="hover:text-white transition-all">GitHub</a>
+                </div>
+            </div>
+            <p class="text-[9px] uppercase tracking-[0.5em]">© 2026 Sentiment Core v2.0</p>
+        </footer>
+
+    </main>
+
+    <script>
+        AOS.init({ duration: 1000, once: true });
+
+        // Scroll Progress Bar
+        window.onscroll = function() {
+            let winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            let height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            let scrolled = (winScroll / height) * 100;
+            document.getElementById("progress-bar").style.width = scrolled + "%";
+        };
+
+        function switchLang(lang) {
+            // Content
+            document.querySelectorAll('.lang-content').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('#hero-' + lang + ', .id-disclaimer, .en-disclaimer, .id-result, .en-result, .id-correct, .en-correct').forEach(el => {
+                if(el.classList.contains(lang + '-disclaimer') || el.classList.contains(lang + '-result') || el.classList.contains(lang + '-correct')) {
+                    el.classList.add('active');
+                }
+            });
+            document.getElementById('hero-' + lang).classList.add('active');
+
+            // Input Placeholder
+            const input = document.getElementById('input-text');
+            input.placeholder = (lang === 'id') ? "Tempel teks di sini..." : "Paste text here...";
+
+            // Button Toggle
+            document.getElementById('btn-id').classList.remove('lang-active');
+            document.getElementById('btn-en').classList.remove('lang-active');
+            document.getElementById('btn-' + lang).classList.add('lang-active');
+
+            localStorage.setItem('pref-lang', lang);
+        }
+
+        window.onload = () => {
+            const saved = localStorage.getItem('pref-lang') || 'id';
+            switchLang(saved);
+        };
+    </script>
+</body>
+</html>

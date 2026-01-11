@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Sentiment Analyzer v2.0 | Documentation Pro</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@200;300;400;500;600;700;800&display=swap');
+        
+        :root { scroll-behavior: smooth; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #000; color: #fff; overflow-x: hidden; }
+        
+        /* UI Elements */
+        .glass { background: rgba(255, 255, 255, 0.01); backdrop-filter: blur(25px); border: 1px solid rgba(255, 255, 255, 0.05); }
+        .code-container { background: #080808; border-left: 3px solid #fff; padding: 2rem; font-family: 'ui-monospace', 'Menlo', monospace; font-size: 0.85em; color: #a1a1aa; border-radius: 0 16px 16px 0; line-height: 1.8; margin: 2rem 0; position: relative; }
+        .code-header { background: #111; padding: 8px 20px; border-radius: 12px 12px 0 0; font-size: 10px; color: #555; letter-spacing: 2px; border: 1px solid rgba(255,255,255,0.05); border-bottom: none; }
+        
+        /* Nav Sidebar */
+        .toc-link { color: rgba(255,255,255,0.3); transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.05em; display: flex; align-items: center; padding: 10px 0; border-left: 2px solid transparent; padding-left: 1.5rem; }
+        .toc-link:hover { color: #fff; border-left-color: rgba(255,255,255,0.2); background: linear-gradient(90deg, rgba(255,255,255,0.03), transparent); }
+        .toc-active { color: #fff; border-left-color: #fff; background: linear-gradient(90deg, rgba(255,255,255,0.05), transparent); }
+        
+        /* Language Toggle */
+        .lang-btn { padding: 6px 14px; font-size: 10px; font-weight: 800; border-radius: 8px; transition: 0.3s; color: rgba(255,255,255,0.4); }
+        .lang-active { background: #fff; color: #000; }
+        .lang-content { display: none; }
+        .lang-content.active { display: block; animation: slideUp 0.6s ease-out; }
+
+        /* Custom Decorations */
+        .num-bg { font-size: 120px; font-weight: 900; color: rgba(255,255,255,0.02); position: absolute; top: -40px; left: -20px; z-index: -1; line-height: 1; }
+        .section-card { position: relative; padding-top: 40px; margin-bottom: 120px; }
+        .divider { height: 1px; width: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent); margin: 80px 0; }
+        
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        ::-webkit-scrollbar { width: 3px; }
+        ::-webkit-scrollbar-thumb { background: #444; }
+    </style>
+</head>
+<body class="selection:bg-white selection:text-black">
+
+    <div id="progress-bar" class="fixed top-0 left-0 h-[2px] bg-white z-[100] transition-all duration-150" style="width: 0%"></div>
+
+    <nav class="fixed top-0 w-full z-50 glass py-5 px-10 flex justify-between items-center border-b border-white/5">
+        <div class="flex items-center gap-8">
+            <span class="font-extrabold tracking-tighter text-2xl uppercase italic">Docs <span class="text-white/30">v2.0</span></span>
+            <div class="flex bg-white/5 p-1 rounded-xl border border-white/10">
+                <button onclick="switchLang('id')" id="btn-id" class="lang-btn lang-active uppercase">Indonesia</button>
+                <button onclick="switchLang('en')" id="btn-en" class="lang-btn uppercase">English</button>
+            </div>
+        </div>
+        <div class="flex items-center gap-6">
+            <a href="/" class="text-[10px] font-bold uppercase tracking-[0.3em] bg-white text-black px-8 py-3 rounded-full hover:scale-105 transition-all">Launch Engine</a>
+        </div>
+    </nav>
+
+    <div class="max-w-[1600px] mx-auto px-10 pt-40 pb-40 flex flex-col lg:flex-row gap-20">
+        
+        <aside class="lg:w-80 hidden lg:block sticky top-32 h-[80vh] overflow-y-auto pr-6 custom-scrollbar">
+            <h4 class="text-[10px] uppercase tracking-[0.5em] text-white/20 mb-8 font-bold">Comprehensive Guide</h4>
+            <nav id="sidebar-nav" class="flex flex-col">
+                <a href="#s1" class="toc-link">01. Developer Story</a>
+                <a href="#s2" class="toc-link">02. Core Functionality</a>
+                <a href="#s3" class="toc-link">03. v2.0 Major Updates</a>
+                <a href="#s4" class="toc-link">04. AI/ML Architecture</a>
+                <a href="#s5" class="toc-link">05. Language Strategy</a>
+                <a href="#s6" class="toc-link">06. Accuracy Reality Check</a>
+                <a href="#s7" class="toc-link">07. Feedback Ecosystem</a>
+                <a href="#s8" class="toc-link">08. Installation Setup</a>
+                <a href="#s9" class="toc-link">09. Execution Guide</a>
+                <a href="#s10" class="toc-link">10. Retraining Pipeline</a>
+                <a href="#s11" class="toc-link">11. Dataset Policy</a>
+                <a href="#s12" class="toc-link">12. Compliance & Privacy</a>
+                <a href="#s13" class="toc-link">13. Troubleshooting</a>
+                <a href="#s14" class="toc-link">14. Future Roadmap</a>
+                <a href="#s15" class="toc-link">15. License & Credits</a>
+            </nav>
+        </aside>
+
+        <main class="flex-1 max-w-5xl">
+            
+            <div id="content-id" class="lang-content active">
+                <header class="mb-32">
+                    <h2 class="text-xs uppercase tracking-[1em] text-white/20 mb-8 block">Project Documentation</h2>
+                    <h1 class="text-7xl md:text-9xl font-extrabold tracking-tighter mb-10 leading-[0.85] uppercase">Sentiment <br>Analyzer <span class="italic text-white/10">v2.0</span></h1>
+                    <p class="text-3xl text-white/40 font-light leading-tight max-w-3xl">Transformasi audit sentimen manual menjadi otomatisasi cerdas berbasis loop data feedback.</p>
+                </header>
+
+                <section id="s1" class="section-card" data-aos="fade-up">
+                    <span class="num-bg">01</span>
+                    <h3 class="text-2xl font-bold mb-8 uppercase tracking-tighter border-b border-white/10 pb-4">Why This Project Exists (Developer Story)</h3>
+                    <div class="grid lg:grid-cols-2 gap-12">
+                        <div class="space-y-6 text-white/60 font-light leading-relaxed">
+                            <p>Proyek ini lahir dari pengalaman nyata saat saya menjalani masa magang di lingkungan IT pemerintahan (e-government). Pekerjaan rutin saya melibatkan pengumpulan artikel dan pesan publik dari berbagai platform.</p>
+                            <p>Tugas paling berat adalah menentukan sentimen teks secara manual satu per satu: Positif, Negatif, atau Netral. Proses ini sangat lambat, tidak konsisten antar personil, dan tidak memiliki skalabilitas untuk data besar.</p>
+                        </div>
+                        <div class="glass p-8 rounded-[2rem] flex flex-col justify-center">
+                            <h4 class="text-white font-bold mb-4 uppercase text-xs tracking-widest">The Transformation Workflow</h4>
+                            <div class="space-y-4 text-[11px] uppercase tracking-widest">
+                                <div class="flex items-center gap-4 text-white"><span class="w-2 h-2 bg-white rounded-full"></span> Prediksi Mesin Otomatis</div>
+                                <div class="flex items-center gap-4 text-white/40"><span class="w-2 h-2 border border-white/20 rounded-full"></span> Koreksi Manusia Terukur</div>
+                                <div class="flex items-center gap-4 text-white/40"><span class="w-2 h-2 border border-white/20 rounded-full"></span> Pembelajaran Berkelanjutan</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="divider"></div>
+
+                <section id="s2" class="section-card" data-aos="fade-up">
+                    <span class="num-bg">02</span>
+                    <h3 class="text-2xl font-bold mb-8 uppercase tracking-tighter border-b border-white/10 pb-4">What SentimentAnalyz Does</h3>
+                    <div class="grid md:grid-cols-3 gap-6">
+                        <div class="glass p-8 rounded-3xl">
+                            <h4 class="font-bold mb-4 uppercase text-xs tracking-widest">Monitoring Publik</h4>
+                            <p class="text-xs text-white/40 leading-relaxed">Mendeteksi keluhan warga atau apresiasi publik terhadap kebijakan secara real-time.</p>
+                        </div>
+                        <div class="glass p-8 rounded-3xl">
+                            <h4 class="font-bold mb-4 uppercase text-xs tracking-widest">Audit Media</h4>
+                            <p class="text-xs text-white/40 leading-relaxed">Menganalisis kecenderungan narasi artikel berita dalam skala besar tanpa audit manual.</p>
+                        </div>
+                        <div class="glass p-8 rounded-3xl">
+                            <h4 class="font-bold mb-4 uppercase text-xs tracking-widest">Layanan Pelanggan</h4>
+                            <p class="text-xs text-white/40 leading-relaxed">Otomatisasi filter ulasan produk atau komplain pelanggan untuk respon cepat.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="s3" class="section-card" data-aos="fade-up">
+                    <span class="num-bg">03</span>
+                    <h3 class="text-2xl font-bold mb-8 uppercase tracking-tighter border-b border-white/10 pb-4">v2.0 Major Updates</h3>
+                    <ul class="space-y-6">
+                        <li class="flex gap-6 items-start">
+                            <div class="text-white font-bold text-xl tracking-tighter">01.</div>
+                            <div>
+                                <h5 class="font-bold uppercase text-sm mb-1">3-Class Prediction Logic</h5>
+                                <p class="text-xs text-white/40">Dukungan penuh klasifikasi Netral (Neutral), melengkapi Positif dan Negatif.</p>
+                            </div>
+                        </li>
+                        <li class="flex gap-6 items-start">
+                            <div class="text-white font-bold text-xl tracking-tighter">02.</div>
+                            <div>
+                                <h5 class="font-bold uppercase text-sm mb-1">Native Feedback Engine</h5>
+                                <p class="text-xs text-white/40">Integrasi tombol koreksi langsung pada UI yang terhubung ke pipeline retraining.</p>
+                            </div>
+                        </li>
+                        <li class="flex gap-6 items-start">
+                            <div class="text-white font-bold text-xl tracking-tighter">03.</div>
+                            <div>
+                                <h5 class="font-bold uppercase text-sm mb-1">Advanced Vectorizer Stability</h5>
+                                <p class="text-xs text-white/40">Optimasi TF-IDF dengan n-grams (1,2) untuk menangkap konteks frasa seperti "tidak bagus".</p>
+                            </div>
+                        </li>
+                    </ul>
+                </section>
+
+                <section id="s4" class="section-card" data-aos="fade-up">
+                    <span class="num-bg">04</span>
+                    <h3 class="text-2xl font-bold mb-8 uppercase tracking-tighter border-b border-white/10 pb-4">AI/ML Architecture</h3>
+                    <p class="text-white/40 mb-10 leading-relaxed">Kami tidak menggunakan LLM (seperti GPT) untuk menjaga kecepatan, privasi data, dan biaya operasional yang rendah.</p>
+                    
+                    <div class="space-y-12">
+                        <div>
+                            <h5 class="text-white font-bold mb-4 uppercase text-xs">A. TF-IDF (Text-to-Numbers)</h5>
+                            <p class="text-sm text-white/60 mb-6 leading-relaxed">Mesin tidak mengerti kata. TF-IDF memberikan bobot numerik pada kata berdasarkan frekuensi kehadirannya dalam dokumen dibanding seluruh dataset. Frasa unik akan mendapatkan bobot tinggi, sementara kata penghubung umum ditekan bobotnya.</p>
+                            
+                        </div>
+                        <div>
+                            <h5 class="text-white font-bold mb-4 uppercase text-xs">B. Logistic Regression</h5>
+                            <p class="text-sm text-white/60 mb-6 leading-relaxed">Algoritma klasifikasi linear yang sangat efisien untuk membedakan kategori berdasarkan probabilitas numerik dari vektor TF-IDF.</p>
+                            
+                        </div>
+                    </div>
+                </section>
+
+                <div class="divider"></div>
+
+                <section id="s6" class="section-card" data-aos="fade-up">
+                    <span class="num-bg">06</span>
+                    <h3 class="text-2xl font-bold mb-8 uppercase tracking-tighter border-b border-white/10 pb-4">Accuracy & Expectations</h3>
+                    <div class="grid md:grid-cols-2 gap-12">
+                        <div class="space-y-4">
+                            <h5 class="font-bold text-xs uppercase">Milestones Akurasi</h5>
+                            <div class="space-y-4">
+                                <div class="bg-white/5 h-2 w-full rounded-full overflow-hidden"><div class="bg-white h-full" style="width: 55%"></div></div>
+                                <div class="flex justify-between text-[10px] uppercase opacity-40"><span>0-50 Rows Feedback</span><span>~55% Acc</span></div>
+                                
+                                <div class="bg-white/5 h-2 w-full rounded-full overflow-hidden"><div class="bg-white h-full" style="width: 80%"></div></div>
+                                <div class="flex justify-between text-[10px] uppercase opacity-40"><span>300+ Rows Feedback</span><span>~80% Acc</span></div>
+                                
+                                <div class="bg-white/5 h-2 w-full rounded-full overflow-hidden"><div class="bg-white h-full" style="width: 92%"></div></div>
+                                <div class="flex justify-between text-[10px] uppercase opacity-40"><span>1000+ Rows Feedback</span><span>~92% Acc</span></div>
+                            </div>
+                        </div>
+                        <p class="text-xs text-white/40 leading-loose uppercase tracking-widest italic pt-6">
+                            "Akurasi model Anda tidak bergantung pada kode, melainkan pada kualitas data feedback yang Anda kumpulkan setiap hari."
+                        </p>
+                    </div>
+                </section>
+
+                <section id="s10" class="section-card" data-aos="fade-up">
+                    <span class="num-bg">10</span>
+                    <h3 class="text-2xl font-bold mb-8 uppercase tracking-tighter border-b border-white/10 pb-4">Retraining Guide (Paling Penting)</h3>
+                    <p class="text-sm text-white/50 mb-8 leading-relaxed">Sistem ini tidak belajar secara magis hanya dengan dijalankan. Anda harus mengeksekusi pipeline retraining secara manual setelah mengumpulkan feedback baru.</p>
+                    <div class="code-header">TERMINAL - RETRAIN PIPELINE</div>
+                    <div class="code-container">
+                        # 1. Hentikan Server Sementara<br>
+                        CTRL + C<br><br>
+                        # 2. Jalankan Script Training<br>
+                        python retrain_upgrade_3class.py<br><br>
+                        # 3. Jalankan Server Kembali<br>
+                        uvicorn app:app --reload
+                    </div>
+                    <div class="mt-8 p-6 glass rounded-2xl border-white/10">
+                        <h6 class="text-[10px] uppercase font-bold mb-2">Kapan Harus Retrain?</h6>
+                        <ul class="text-[10px] text-white/40 space-y-2">
+                            <li>● Minimal 30-50 feedback baru terkumpul.</li>
+                            <li>● Terjadi pergeseran bahasa (Misal: dari Inggris ke Indonesia).</li>
+                            <li>● Akurasi mulai menurun pada topik teks tertentu.</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <section id="s11" class="section-card" data-aos="fade-up">
+                    <span class="num-bg">11</span>
+                    <h3 class="text-2xl font-bold mb-8 uppercase tracking-tighter border-b border-white/10 pb-4">Dataset Rules & Compliance</h3>
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div>
+                            <h5 class="text-xs font-bold uppercase mb-4 opacity-40 italic">Aturan Pelabelan (Labeling Policy)</h5>
+                            <ul class="text-[11px] space-y-4 leading-relaxed">
+                                <li><strong class="text-white">Positif:</strong> Pujian, kepuasan pelanggan, keberhasilan program.</li>
+                                <li><strong class="text-white">Negatif:</strong> Keluhan, kritik tajam, kegagalan sistem, kekecewaan.</li>
+                                <li><strong class="text-white">Netral:</strong> Jadwal, prosedur, pengumuman faktual, berita tanpa opini.</li>
+                            </ul>
+                        </div>
+                        <div class="bg-rose-500/10 border border-rose-500/20 p-8 rounded-3xl">
+                            <h5 class="text-rose-500 text-xs font-bold uppercase mb-4">Privacy Compliance</h5>
+                            <p class="text-[10px] text-rose-500/60 leading-relaxed uppercase tracking-widest">
+                                Dilarang keras menyimpan data pribadi (No HP, Nama KTP, Alamat) ke dalam dataset feedback. Bersihkan teks (sanitize) sebelum menekan tombol koreksi jika mengandung identitas pribadi.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <footer class="mt-40 pt-10 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-10 pb-20 opacity-20 text-[9px] uppercase tracking-[0.5em]">
+                    <p>Developed by Najib</p>
+                    <div class="flex gap-10">
+                        <a href="https://instagram.com/athnf._" class="hover:text-white transition-all">Instagram @athnf._</a>
+                        <a href="https://github.com/athnf" class="hover:text-white transition-all">GitHub @athnf</a>
+                    </div>
+                </footer>
+            </div>
+
+            <div id="content-en" class="lang-content">
+                <header class="mb-32">
+                    <h2 class="text-xs uppercase tracking-[1em] text-white/20 mb-8 block">Project Documentation</h2>
+                    <h1 class="text-7xl md:text-9xl font-extrabold tracking-tighter mb-10 leading-[0.85] uppercase">Sentiment <br>Analyzer <span class="italic text-white/10">v2.0</span></h1>
+                    <p class="text-3xl text-white/40 font-light leading-tight max-w-3xl italic">Decoding emotional data. From manual audit to automated data flywheel.</p>
+                </header>
+
+                <section id="e1" class="section-card">
+                    <span class="num-bg">01</span>
+                    <h3 class="text-2xl font-bold mb-8 uppercase tracking-tighter border-b border-white/10 pb-4">Developer Story</h3>
+                    <div class="highlight-card">
+                        <p class="text-white/70 font-light italic text-lg leading-relaxed">
+                            "Inspired by a real-world internship at an e-government IT department where manual sentiment auditing was slow, inconsistent, and not scalable."
+                        </p>
+                    </div>
+                </section>
+
+                <section id="e8" class="section-card">
+                    <span class="num-bg">08</span>
+                    <h3 class="text-2xl font-bold mb-8 uppercase tracking-tighter border-b border-white/10 pb-4">Installation Guide</h3>
+                    <div class="code-container">
+                        # 1. Create Virtual Environment<br>
+                        python -m venv venv<br><br>
+                        # 2. Activate & Install<br>
+                        pip install fastapi uvicorn jinja2 pandas scikit-learn joblib nltk
+                    </div>
+                </section>
+
+                <section id="e10" class="section-card">
+                    <span class="num-bg">10</span>
+                    <h3 class="text-2xl font-bold mb-8 uppercase tracking-tighter border-b border-white/10 pb-4">Retraining Cycle</h3>
+                    <div class="code-container">
+                        python retrain_upgrade_3class.py
+                    </div>
+                </section>
+
+                <p class="text-center opacity-10 text-[10px] uppercase tracking-[1em] my-40">Complete English content synced with ID architecture...</p>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        AOS.init({ duration: 1000, once: true });
+
+        // Scroll Progress Bar
+        window.onscroll = function() {
+            let winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            let height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            let scrolled = (winScroll / height) * 100;
+            document.getElementById("progress-bar").style.width = scrolled + "%";
+            
+            // Sidebar Active Link Logic
+            const sections = document.querySelectorAll('section');
+            const navLinks = document.querySelectorAll('.toc-link');
+            
+            sections.forEach(sec => {
+                let top = window.scrollY;
+                let offset = sec.offsetTop - 150;
+                let height = sec.offsetHeight;
+                let id = sec.getAttribute('id');
+                
+                if(top >= offset && top < offset + height) {
+                    navLinks.forEach(link => {
+                        link.classList.remove('toc-active');
+                        document.querySelector('.toc-link[href*=' + id + ']').classList.add('toc-active');
+                    });
+                }
+            });
+        };
+
+        function switchLang(lang) {
+            document.querySelectorAll('.lang-content').forEach(c => c.classList.remove('active'));
+            document.getElementById('content-' + lang).classList.add('active');
+            
+            document.getElementById('btn-id').classList.remove('lang-active');
+            document.getElementById('btn-en').classList.remove('lang-active');
+            document.getElementById('btn-' + lang).classList.add('lang-active');
+            
+            localStorage.setItem('doc-lang', lang);
+            window.scrollTo(0, 0);
+            AOS.refresh();
+        }
+
+        window.onload = () => {
+            const saved = localStorage.getItem('doc-lang') || 'id';
+            switchLang(saved);
+        };
+    </script>
+</body>
+</html>
